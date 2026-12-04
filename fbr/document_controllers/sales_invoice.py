@@ -24,6 +24,10 @@ class SalesInvoice(SalesInvoiceController):
                 frappe.throw("Please select a valid Further Tax Rate")
 
         data = self.get_mapped_data()
+        frappe.log_error(
+            title="FBR Invoicing API Request",
+            message=frappe.as_json(data, indent=4)
+        )
         api_log = frappe.new_doc("FDI Request Log")
         api_log.request_data = frappe.as_json(data, indent=4)
         # frappe.throw(f"{api_log.request_data}")
