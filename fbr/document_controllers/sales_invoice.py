@@ -112,7 +112,12 @@ class SalesInvoice(SalesInvoiceController):
             rate_string = ""
             fedpayable = 0
             # uom = self.get_and_set_uom(self.custom_hs_code)
-            tax_amount = self.round_half_up(self.total * (self.taxes[0].rate / 100), 2)
+            try:
+                tax_rate = self.taxes[0].rate
+                if tax_rate and tax_rate > 0:
+                    tax_amount = self.round_half_up(self.total * (tax_rate / 100), 2)
+            except:
+                tax_amount = 0
 
             try:
                 tax_rate = self.taxes[1].rate
