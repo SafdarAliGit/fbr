@@ -26,10 +26,10 @@ class SalesInvoice(SalesInvoiceController):
         data = self.get_mapped_data()
         api_log = frappe.new_doc("FDI Request Log")
         api_log.request_data = frappe.as_json(data, indent=4)
-        frappe.log_error(
-            title="FBR Invoicing API Request",
-            message=frappe.as_json(data, indent=4)
-        )
+        # frappe.log_error(
+        #     title="FBR Invoicing API Request",
+        #     message=frappe.as_json(data, indent=4)
+        # )
         api_log.save()
 
         settings = self.get_settings_item
@@ -53,6 +53,10 @@ class SalesInvoice(SalesInvoiceController):
         try:
             response = api.make_request("POST", endpoint, data)
             resdata = response.get("validationResponse", {})
+            frappe.log_error(
+                title="FBR Invoicing API Response",
+                message=frappe.as_json(response, indent=4)      
+            )
 
             if resdata.get("status") == "Valid":
                 safe_name = self.name.replace("/", "-")
