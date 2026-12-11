@@ -155,7 +155,7 @@ class SalesInvoice(SalesInvoiceController):
                 "hsCode": self.custom_hs_code,
                 "productDescription": f"{self.custom_hs_code}",
                 "rate": rate_string,
-                "uoM": self.get_and_set_uom(item.custom_hs_code),
+                "uoM": "Liter", #self.get_and_set_uom(item.custom_hs_code),
                 "quantity": self.round_half_up(self.total_qty, 2),
                 "totalValues": self.round_half_up(self.total + tax_amount + fedpayable, 2),
                 "valueSalesExcludingST": self.round_half_up(self.total, 2),
