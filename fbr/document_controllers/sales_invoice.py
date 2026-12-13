@@ -2,12 +2,23 @@
 import frappe
 from erpnext.accounts.doctype.sales_invoice.sales_invoice import SalesInvoice as SalesInvoiceController
 from fbr.api import FBRDigitalInvoicingAPI
-from frappe.utils import cint, getdate
+from frappe.utils import cint, flt, getdate
 import pyqrcode
 from decimal import Decimal, ROUND_HALF_UP
 
 
 class SalesInvoice(SalesInvoiceController):
+    def on_update(self):
+        parent_on_update = getattr(super(), "on_update", None)
+        if parent_on_update:
+            parent_on_update()
+        self.set_total_weight()
+
+    def set_total_weight(self):
+        total_weight = sum(flt(item.get("weight")) for item in self.items)
+        if flt(self.get("custom_total_weight")) != total_weight:
+            self.db_set("custom_total_weight", total_weight, update_modified=False)
+
     def on_submit(self):
         super().on_submit()
 
@@ -136,7 +147,7 @@ class SalesInvoice(SalesInvoiceController):
             try:
                 fed_payable = self.taxes[1].rate
                 if fed_payable and fed_payable > 0:
-                    fedpayable = self.round_half_up((item.qty * fed_payable ), 2)
+                    fedpayable = self.round_half_up((self.total_qty * fed_payable ), 2)
             except IndexError:
                 fedpayable = 0
 
@@ -155,8 +166,8 @@ class SalesInvoice(SalesInvoiceController):
                 "hsCode": self.custom_hs_code,
                 "productDescription": f"{self.custom_hs_code}",
                 "rate": rate_string,
-                "uoM": self.get_and_set_uom(item.custom_hs_code),
-                "quantity": self.round_half_up(self.total_qty, 2),
+                "uoM": self.get_and_set_uom(self.custom_hs_code),
+                "quantity": self.round_half_up(self.custom_total_weight, 2)  if settings.get("send_weight") else self.round_half_up(self.total_qty, 2),
                 "totalValues": self.round_half_up(self.total + tax_amount + fedpayable, 2),
                 "valueSalesExcludingST": self.round_half_up(self.total, 2),
                 "fixedNotifiedValueOrRetailPrice": 0,
