@@ -32,6 +32,10 @@ class FBRDigitalInvoicingAPI:
                 json=data,
                 timeout=30
             )
+            frappe.log_error(
+                title="FBR Invoicing API Request",
+                message=f"Response Status: {response.status_code}\nResponse Body: {response.text}"
+            )
         except requests.exceptions.RequestException as e:
             frappe.log_error(
                 title="FBR Invoicing API Connection Error",
