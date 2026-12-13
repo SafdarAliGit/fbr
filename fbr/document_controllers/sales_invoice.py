@@ -53,10 +53,10 @@ class SalesInvoice(SalesInvoiceController):
         try:
             response = api.make_request("POST", endpoint, data)
             resdata = response.get("validationResponse", {})
-            frappe.log_error(
-                title="FBR Invoicing API Response",
-                message=frappe.as_json(response, indent=4)      
-            )
+
+            frappe.throw(f"Response from FBR: {frappe.as_json(response, indent=4)}")
+
+
 
             if resdata.get("status") == "Valid":
                 safe_name = self.name.replace("/", "-")
