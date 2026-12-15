@@ -288,10 +288,11 @@ class SalesInvoice(SalesInvoiceController):
     def get_settings_item(self):
         try:
             # Get default company
-            default_company = frappe.defaults.get_global_default("company")
+            # default_company = frappe.defaults.get_global_default("company")
+            default_company = self.company
 
             if not default_company:
-                frappe.throw("No default company set in Global Defaults")
+                frappe.throw("No company set in Sales Invoice.")
 
             # Filter by company field
             doc_name = frappe.db.get_value(
